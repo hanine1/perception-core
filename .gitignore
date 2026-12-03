@@ -24,3 +24,6 @@ coverage/
 .DS_Store
 *.swp
 *~
+
+# Build for package testing 
+/test_package/build/
