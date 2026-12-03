@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-
 #include <perception/core/point3d.hpp>
 
 namespace perception::core

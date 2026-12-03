@@ -6,6 +6,24 @@ project(
     LANGUAGES CXX
 )
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+add_library(perception_project_warnings INTERFACE)
+
+add_library(
+    perception::project_warnings
+    ALIAS
+    perception_project_warnings
+)
+
+target_compile_options(
+    perception_project_warnings
+    INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+)
+
 find_package(Eigen3 CONFIG REQUIRED)
 
 add_library(
@@ -39,6 +57,8 @@ target_include_directories(
 
 target_link_libraries(
     perception_core
+    PRIVATE
+        perception::project_warnings
     PUBLIC
         Eigen3::Eigen
 )
@@ -52,6 +72,7 @@ target_link_libraries(
     perception_core_version_example
     PRIVATE
         perception::core
+        perception::project_warnings
 )
 
 include(CTest)
