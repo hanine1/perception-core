@@ -58,3 +58,34 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir build/Debug --output-on-failure
+
+      - name: Check formatting
+        if: matrix.compiler == 'Clang 18'
+        run: |
+          git ls-files -z -- '*.cpp' '*.hpp' '*.h' '*.cc' '*.cxx' '*.hxx' |
+            xargs -0 -r clang-format-18 --dry-run --Werror
+
+      - name: Static analysis
+        if: matrix.compiler == 'Clang 18'
+        run: |
+          git ls-files -z -- '*.cpp' '*.cc' '*.cxx' |
+            xargs -0 -r clang-tidy-18 -p build/Debug --warnings-as-errors='*'
+
+      - name: Configure sanitizers
+        if: matrix.compiler == 'GCC 13'
+        run: |
+          cmake -S . -B build/sanitizers -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/build/Debug/generators/conan_toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DENABLE_SANITIZERS=ON \
+            -DENABLE_CLANG_TIDY=OFF
+
+      - name: Build with sanitizers
+        if: matrix.compiler == 'GCC 13'
+        run: cmake --build build/sanitizers
+
+      - name: Test with sanitizers
+        if: matrix.compiler == 'GCC 13'
+        run: |
+          UBSAN_OPTIONS=halt_on_error=1 \
+            ctest --test-dir build/sanitizers --output-on-failure
