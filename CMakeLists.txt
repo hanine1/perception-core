@@ -6,6 +6,62 @@ project(
     LANGUAGES CXX
 )
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(ENABLE_CLANG_TIDY "Enable static analysis with clang-tidy" OFF)
+
+set(CLANG_TIDY_EXTRA_ARGS "" CACHE STRING "Additional clang-tidy arguments")
+
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXECUTABLE NAMES clang-tidy REQUIRED)
+
+    set(CMAKE_CXX_CLANG_TIDY
+        "${CLANG_TIDY_EXECUTABLE}"
+        ${CLANG_TIDY_EXTRA_ARGS}
+    )
+endif()
+
+add_library(perception_project_warnings INTERFACE)
+
+add_library(
+    perception::project_warnings
+    ALIAS
+    perception_project_warnings
+)
+
+target_compile_options(
+    perception_project_warnings
+    INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+)
+
+option(ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
+
+add_library(perception_project_sanitizers INTERFACE)
+
+add_library(
+    perception::project_sanitizers
+    ALIAS
+    perception_project_sanitizers
+)
+
+if(ENABLE_SANITIZERS)
+    target_compile_options(
+        perception_project_sanitizers
+        INTERFACE
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+    )
+
+    target_link_options(
+        perception_project_sanitizers
+        INTERFACE
+            -fsanitize=address,undefined
+    )
+endif()
+
 find_package(Eigen3 CONFIG REQUIRED)
 
 add_library(
@@ -39,6 +95,9 @@ target_include_directories(
 
 target_link_libraries(
     perception_core
+    PRIVATE
+        perception::project_warnings
+        perception::project_sanitizers
     PUBLIC
         Eigen3::Eigen
 )
@@ -52,6 +111,8 @@ target_link_libraries(
     perception_core_version_example
     PRIVATE
         perception::core
+        perception::project_warnings
+        perception::project_sanitizers
 )
 
 include(CTest)
