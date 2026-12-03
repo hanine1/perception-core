@@ -37,6 +37,31 @@ target_compile_options(
         -Wpedantic
 )
 
+option(ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
+
+add_library(perception_project_sanitizers INTERFACE)
+
+add_library(
+    perception::project_sanitizers
+    ALIAS
+    perception_project_sanitizers
+)
+
+if(ENABLE_SANITIZERS)
+    target_compile_options(
+        perception_project_sanitizers
+        INTERFACE
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+    )
+
+    target_link_options(
+        perception_project_sanitizers
+        INTERFACE
+            -fsanitize=address,undefined
+    )
+endif()
+
 find_package(Eigen3 CONFIG REQUIRED)
 
 add_library(
@@ -72,6 +97,7 @@ target_link_libraries(
     perception_core
     PRIVATE
         perception::project_warnings
+        perception::project_sanitizers
     PUBLIC
         Eigen3::Eigen
 )
@@ -86,6 +112,7 @@ target_link_libraries(
     PRIVATE
         perception::core
         perception::project_warnings
+        perception::project_sanitizers
 )
 
 include(CTest)

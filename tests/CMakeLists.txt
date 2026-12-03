@@ -10,6 +10,7 @@ target_link_libraries(
     PRIVATE
         perception::core
         perception::project_warnings
+        perception::project_sanitizers
         GTest::gtest_main
 )
 
