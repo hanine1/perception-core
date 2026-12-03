@@ -6,6 +6,8 @@ project(
     LANGUAGES CXX
 )
 
+include(GNUInstallDirs)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ENABLE_CLANG_TIDY "Enable static analysis with clang-tidy" OFF)
@@ -90,14 +92,15 @@ set_target_properties(
 target_include_directories(
     perception_core
     PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 target_link_libraries(
     perception_core
     PRIVATE
-        perception::project_warnings
-        perception::project_sanitizers
+        $<BUILD_LOCAL_INTERFACE:perception::project_warnings>
+        $<BUILD_LOCAL_INTERFACE:perception::project_sanitizers>
     PUBLIC
         Eigen3::Eigen
 )
@@ -119,4 +122,50 @@ include(CTest)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
+endif()
+
+if(NOT ENABLE_SANITIZERS)
+
+    set_target_properties(perception_core PROPERTIES EXPORT_NAME core)
+
+    install(
+        TARGETS perception_core
+        EXPORT PerceptionCoreTargets
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    )
+
+    install(
+        DIRECTORY include/
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    )
+
+    install(
+        EXPORT PerceptionCoreTargets
+        NAMESPACE perception::
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/PerceptionCore
+    )
+
+    include(CMakePackageConfigHelpers)
+
+    configure_package_config_file(
+        cmake/PerceptionCoreConfig.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/PerceptionCoreConfig.cmake
+        INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/PerceptionCore
+    )
+
+    write_basic_package_version_file(
+        ${CMAKE_CURRENT_BINARY_DIR}/PerceptionCoreConfigVersion.cmake
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY SameMajorVersion
+    )
+
+    install(
+        FILES
+            ${CMAKE_CURRENT_BINARY_DIR}/PerceptionCoreConfig.cmake
+            ${CMAKE_CURRENT_BINARY_DIR}/PerceptionCoreConfigVersion.cmake
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/PerceptionCore
+    )
+
 endif()

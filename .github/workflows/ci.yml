@@ -89,3 +89,10 @@ jobs:
         run: |
           UBSAN_OPTIONS=halt_on_error=1 \
             ctest --test-dir build/sanitizers --output-on-failure
+
+      - name: Create and test Conan package
+        run: |
+          conan create . \
+            -pr:h conan/profiles/${{ matrix.profile }} \
+            -pr:b conan/profiles/${{ matrix.profile }} \
+            --build=missing
