@@ -8,6 +8,19 @@ project(
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(ENABLE_CLANG_TIDY "Enable static analysis with clang-tidy" OFF)
+
+set(CLANG_TIDY_EXTRA_ARGS "" CACHE STRING "Additional clang-tidy arguments")
+
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXECUTABLE NAMES clang-tidy REQUIRED)
+
+    set(CMAKE_CXX_CLANG_TIDY
+        "${CLANG_TIDY_EXECUTABLE}"
+        ${CLANG_TIDY_EXTRA_ARGS}
+    )
+endif()
+
 add_library(perception_project_warnings INTERFACE)
 
 add_library(
